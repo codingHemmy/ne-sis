@@ -1,1857 +1,383 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Noësis — Operative Daten-Intelligenz</title>
-<meta name="description" content="Noësis transformiert die komplexesten Datenlandschaften der Welt in operative Intelligenz. Für Regierungen, Verteidigung und Fortune-500-Unternehmen.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-/* ============================================
-   CSS CUSTOM PROPERTIES
-   ============================================ */
-:root {
-  --void: #080a12;
-  --void-elevated: #0d1019;
-  --surface: #131620;
-  --border-subtle: rgba(255,255,255,0.06);
-  --border-hover: rgba(140,170,255,0.25);
-  --text-primary: #e8ecf4;
-  --text-secondary: rgba(180,195,220,0.6);
-  --text-tertiary: rgba(180,195,220,0.35);
-  --accent: #8caafb;
-  --accent-glow: rgba(140,170,255,0.15);
-  --accent-subtle: rgba(140,170,255,0.08);
-
-  --font-display: 'Cormorant Garamond', 'Georgia', serif;
-  --font-body: 'DM Sans', 'Helvetica Neue', sans-serif;
-  --font-mono: 'JetBrains Mono', 'Consolas', monospace;
-
-  --ease-reveal: cubic-bezier(.16,1,.3,1);
-  --ease-ui: cubic-bezier(.4,0,.2,1);
-
-  --section-padding: clamp(80px, 10vw, 140px);
-}
-
-/* ============================================
-   RESET & BASE
-   ============================================ */
-*, *::before, *::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-::selection {
-  background: rgba(140,170,255,0.25);
-  color: var(--text-primary);
-}
-
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--void);
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(140,170,255,0.2);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(140,170,255,0.35);
-}
-
-html {
-  scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-body {
-  font-family: var(--font-body);
-  background: var(--void);
-  color: var(--text-primary);
-  overflow-x: hidden;
-  line-height: 1.6;
-  letter-spacing: 0.01em;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-button {
-  font-family: inherit;
-  border: none;
-  background: none;
-  cursor: pointer;
-  color: inherit;
-}
-
-img {
-  display: block;
-  max-width: 100%;
-}
-
-/* ============================================
-   NAVIGATION
-   ============================================ */
-.nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 1000;
-  padding: 0 clamp(24px, 4vw, 64px);
-  height: 72px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  transition: background 0.5s var(--ease-ui), border-color 0.5s var(--ease-ui);
-  border-bottom: 1px solid transparent;
-}
-
-.nav.scrolled {
-  background: rgba(8,10,18,0.82);
-  backdrop-filter: blur(20px) saturate(1.2);
-  -webkit-backdrop-filter: blur(20px) saturate(1.2);
-  border-bottom-color: var(--border-subtle);
-}
-
-.nav-wordmark {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  color: var(--text-primary);
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 36px;
-  list-style: none;
-}
-
-.nav-link {
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  position: relative;
-  transition: color 0.3s var(--ease-ui);
-  padding: 4px 0;
-}
-
-.nav-link::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 0;
-  height: 1px;
-  background: var(--accent);
-  transition: width 0.4s var(--ease-reveal);
-}
-
-.nav-link:hover {
-  color: var(--text-primary);
-}
-
-.nav-link:hover::after {
-  width: 100%;
-}
-
-.nav-cta {
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 10px 20px;
-  border: 1px solid var(--border-hover);
-  background: var(--accent-subtle);
-  color: var(--accent);
-  border-radius: 6px;
-  transition: all 0.3s var(--ease-ui);
-}
-
-.nav-cta:hover {
-  background: var(--accent-glow);
-  border-color: var(--accent);
-  transform: translateY(-1px);
-}
-
-.nav-hamburger {
-  display: none;
-  flex-direction: column;
-  gap: 5px;
-  width: 24px;
-  cursor: pointer;
-}
-
-.nav-hamburger span {
-  display: block;
-  height: 1px;
-  background: var(--text-primary);
-  transition: all 0.3s var(--ease-ui);
-}
-
-.nav-hamburger.active span:nth-child(1) {
-  transform: rotate(45deg) translate(4px, 4px);
-}
-.nav-hamburger.active span:nth-child(2) {
-  opacity: 0;
-}
-.nav-hamburger.active span:nth-child(3) {
-  transform: rotate(-45deg) translate(4px, -4px);
-}
-
-.mobile-menu {
-  display: none;
-  position: fixed;
-  top: 72px;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(8,10,18,0.96);
-  backdrop-filter: blur(30px);
-  -webkit-backdrop-filter: blur(30px);
-  z-index: 999;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 32px;
-}
-
-.mobile-menu.active {
-  display: flex;
-}
-
-.mobile-menu a {
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  transition: color 0.3s var(--ease-ui);
-}
-
-.mobile-menu a:hover {
-  color: var(--text-primary);
-}
-
-/* ============================================
-   HERO SECTION
-   ============================================ */
-.hero {
-  position: relative;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: 0 24px;
-}
-
-.hero-canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-}
-
-.hero-glow {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -55%);
-  width: 800px;
-  height: 800px;
-  background: radial-gradient(circle, rgba(80,110,200,0.08) 0%, transparent 70%);
-  z-index: 2;
-  opacity: 0;
-  animation: glowFadeIn 2s 0.8s var(--ease-ui) forwards;
-}
-
-@keyframes glowFadeIn {
-  to { opacity: 1; }
-}
-
-.hero-vignette {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: radial-gradient(ellipse at center, transparent 40%, var(--void) 100%);
-  z-index: 3;
-  pointer-events: none;
-}
-
-.hero-content {
-  position: relative;
-  z-index: 10;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.hero-line {
-  width: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  margin-bottom: 48px;
-  animation: lineExpand 0.6s 0.3s var(--ease-reveal) forwards;
-}
-
-@keyframes lineExpand {
-  to { width: 64px; }
-}
-
-.hero-title {
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(72px, 13vw, 200px);
-  letter-spacing: 0.06em;
-  line-height: 0.9;
-  color: var(--text-primary);
-  overflow: hidden;
-  display: flex;
-  justify-content: center;
-}
-
-.hero-title .char {
-  display: inline-block;
-  transform: translateY(110%);
-  opacity: 0;
-  animation: charReveal 0.8s var(--ease-reveal) forwards;
-}
-
-.hero-title .char-e {
-  background: linear-gradient(135deg, #a8bfff, #7090e0, #c0d0ff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: brightness(1.15);
-}
-
-@keyframes charReveal {
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-.hero-title-glow {
-  animation: titleGlow 4.5s ease-in-out infinite 1.5s;
-}
-
-@keyframes titleGlow {
-  0%, 100% {
-    text-shadow: 0 0 40px rgba(140,170,255,0.12), 0 0 80px rgba(140,170,255,0.05);
-    filter: drop-shadow(0 0 40px rgba(140,170,255,0.1));
-  }
-  50% {
-    text-shadow: 0 0 60px rgba(140,170,255,0.22), 0 0 100px rgba(140,170,255,0.08);
-    filter: drop-shadow(0 0 60px rgba(140,170,255,0.18));
-  }
-}
-
-.hero-etymology {
-  margin-top: 32px;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(14px, 1.8vw, 20px);
-  letter-spacing: 0.35em;
-  color: var(--text-tertiary);
-  opacity: 0;
-  transform: translateY(12px);
-  animation: fadeUp 0.8s 1.6s var(--ease-reveal) forwards;
-}
-
-@keyframes fadeUp {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.hero-tagline {
-  margin-top: 28px;
-  font-family: var(--font-body);
-  font-size: clamp(16px, 1.6vw, 20px);
-  font-weight: 300;
-  color: var(--text-secondary);
-  max-width: 600px;
-  line-height: 1.6;
-  opacity: 0;
-  transform: translateY(12px);
-  animation: fadeUp 0.8s 2s var(--ease-reveal) forwards;
-}
-
-.hero-ctas {
-  margin-top: 48px;
-  display: flex;
-  gap: 16px;
-  opacity: 0;
-  transform: translateY(12px);
-  animation: fadeUp 0.8s 2.4s var(--ease-reveal) forwards;
-}
-
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 32px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  background: rgba(140,170,255,0.1);
-  border: 1px solid rgba(140,170,255,0.25);
-  color: var(--accent);
-  border-radius: 8px;
-  transition: all 0.35s var(--ease-ui);
-}
-
-.btn-primary:hover {
-  background: rgba(140,170,255,0.18);
-  border-color: rgba(140,170,255,0.5);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 32px rgba(140,170,255,0.12);
-}
-
-.btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 32px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  background: transparent;
-  border: 1px solid rgba(255,255,255,0.1);
-  color: var(--text-secondary);
-  border-radius: 8px;
-  transition: all 0.35s var(--ease-ui);
-}
-
-.btn-ghost:hover {
-  border-color: rgba(255,255,255,0.25);
-  color: var(--text-primary);
-  transform: translateY(-2px);
-}
-
-.scroll-indicator {
-  position: absolute;
-  bottom: 40px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  opacity: 0;
-  animation: fadeUp 0.6s 3s var(--ease-reveal) forwards;
-}
-
-.scroll-indicator span {
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--text-tertiary);
-}
-
-.scroll-indicator .scroll-line {
-  width: 1px;
-  height: 32px;
-  background: linear-gradient(to bottom, var(--accent), transparent);
-  animation: scrollPulse 2s ease-in-out infinite;
-}
-
-@keyframes scrollPulse {
-  0%, 100% { opacity: 0.3; transform: scaleY(1); }
-  50% { opacity: 0.8; transform: scaleY(1.2); }
-}
-
-/* ============================================
-   GLOW DIVIDER
-   ============================================ */
-.glow-divider {
-  display: flex;
-  justify-content: center;
-  padding: 0 24px;
-}
-
-.glow-divider .line {
-  width: 0;
-  max-width: 900px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(140,170,255,0.4), transparent);
-  transition: width 1.2s var(--ease-reveal);
-}
-
-.glow-divider .line.visible {
-  width: 80%;
-}
-
-/* ============================================
-   SECTION UTILITIES
-   ============================================ */
-.section {
-  padding: var(--section-padding) clamp(24px, 5vw, 80px);
-  max-width: 1280px;
-  margin: 0 auto;
-}
-
-.section-label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  color: rgba(140,170,255,0.5);
-  margin-bottom: 24px;
-}
-
-.section-title {
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(32px, 5vw, 64px);
-  line-height: 1.15;
-  letter-spacing: 0.04em;
-  color: var(--text-primary);
-  margin-bottom: 20px;
-}
-
-.section-desc {
-  font-size: 16px;
-  font-weight: 300;
-  color: var(--text-secondary);
-  max-width: 620px;
-  line-height: 1.7;
-}
-
-/* Scroll reveal */
-.reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.8s var(--ease-reveal), transform 0.8s var(--ease-reveal);
-}
-
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.reveal-stagger {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.7s var(--ease-reveal), transform 0.7s var(--ease-reveal);
-}
-
-.reveal-stagger.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* ============================================
-   TRUST BAR
-   ============================================ */
-.trust-bar {
-  padding: 60px clamp(24px, 5vw, 80px);
-  text-align: center;
-}
-
-.trust-label {
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--text-tertiary);
-  margin-bottom: 40px;
-}
-
-.trust-logos {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(32px, 5vw, 72px);
-  flex-wrap: wrap;
-}
-
-.trust-logo {
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--text-primary);
-  opacity: 0.2;
-  transition: opacity 0.4s var(--ease-ui);
-}
-
-.trust-logo:hover {
-  opacity: 0.4;
-}
-
-/* ============================================
-   METRICS SECTION
-   ============================================ */
-.metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 32px;
-  text-align: center;
-}
-
-.metric-item {
-  padding: 32px 16px;
-}
-
-.metric-number {
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(40px, 4vw, 56px);
-  color: var(--accent);
-  letter-spacing: 0.02em;
-  margin-bottom: 8px;
-}
-
-.metric-label {
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--text-tertiary);
-}
-
-/* ============================================
-   PLATFORM SECTION
-   ============================================ */
-.platform-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  margin-top: 56px;
-}
-
-.platform-card {
-  background: rgba(255,255,255,0.02);
-  border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-  padding: 40px 32px;
-  transition: all 0.4s var(--ease-ui);
-  position: relative;
-  overflow: hidden;
-}
-
-.platform-card::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  right: -1px;
-  width: 120px;
-  height: 120px;
-  background: radial-gradient(circle at top right, rgba(140,170,255,0.08), transparent 70%);
-  opacity: 0;
-  transition: opacity 0.4s var(--ease-ui);
-}
-
-.platform-card:hover {
-  background: var(--accent-subtle);
-  border-color: var(--border-hover);
-  transform: translateY(-2px);
-}
-
-.platform-card:hover::before {
-  opacity: 1;
-}
-
-.platform-icon {
-  font-size: 28px;
-  margin-bottom: 20px;
-  color: var(--accent);
-  opacity: 0.7;
-}
-
-.platform-card-title {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  margin-bottom: 12px;
-  color: var(--text-primary);
-}
-
-.platform-card-desc {
-  font-size: 14px;
-  font-weight: 300;
-  color: var(--text-secondary);
-  line-height: 1.7;
-}
-
-/* ============================================
-   PHILOSOPHY SECTION
-   ============================================ */
-.philosophy-layout {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 80px;
-  align-items: center;
-  margin-top: 48px;
-}
-
-.philosophy-principles {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  margin-top: 36px;
-}
-
-.principle {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-}
-
-.principle-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex-shrink: 0;
-  margin-top: 8px;
-}
-
-.principle-title {
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  color: var(--text-primary);
-  margin-bottom: 4px;
-}
-
-.principle-desc {
-  font-size: 14px;
-  font-weight: 300;
-  color: var(--text-secondary);
-  line-height: 1.6;
-}
-
-.philosophy-visual {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1;
-}
-
-.philosophy-canvas {
-  width: 100%;
-  height: 100%;
-}
-
-/* ============================================
-   USE CASES
-   ============================================ */
-.usecases-tabs {
-  display: flex;
-  gap: 8px;
-  margin-top: 48px;
-  margin-bottom: 40px;
-  flex-wrap: wrap;
-}
-
-.usecase-tab {
-  padding: 10px 20px;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-tertiary);
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  transition: all 0.3s var(--ease-ui);
-  cursor: pointer;
-}
-
-.usecase-tab:hover,
-.usecase-tab.active {
-  color: var(--accent);
-  border-color: var(--border-hover);
-  background: var(--accent-subtle);
-}
-
-.usecase-content {
-  display: none;
-  padding: 40px;
-  background: rgba(255,255,255,0.02);
-  border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-}
-
-.usecase-content.active {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 48px;
-  align-items: center;
-}
-
-.usecase-text h3 {
-  font-family: var(--font-display);
-  font-size: clamp(24px, 3vw, 36px);
-  font-weight: 300;
-  letter-spacing: 0.04em;
-  margin-bottom: 16px;
-}
-
-.usecase-text p {
-  font-size: 15px;
-  font-weight: 300;
-  color: var(--text-secondary);
-  line-height: 1.7;
-  max-width: 540px;
-}
-
-.usecase-stat {
-  text-align: center;
-  padding: 32px 40px;
-  border-left: 1px solid var(--border-subtle);
-}
-
-.usecase-stat-number {
-  font-family: var(--font-display);
-  font-size: 48px;
-  font-weight: 300;
-  color: var(--accent);
-}
-
-.usecase-stat-label {
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-tertiary);
-  margin-top: 8px;
-}
-
-/* ============================================
-   DEVELOPER SECTION
-   ============================================ */
-.dev-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 64px;
-  align-items: center;
-  margin-top: 48px;
-}
-
-.dev-links {
-  display: flex;
-  gap: 24px;
-  margin-top: 32px;
-}
-
-.dev-link {
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  color: var(--accent);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: opacity 0.3s var(--ease-ui);
-}
-
-.dev-link:hover {
-  opacity: 0.75;
-}
-
-.dev-link svg {
-  width: 14px;
-  height: 14px;
-}
-
-.code-block {
-  background: var(--void-elevated);
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-.code-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.code-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.08);
-}
-
-.code-filename {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-tertiary);
-  margin-left: 8px;
-}
-
-.code-body {
-  padding: 24px 20px;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.8;
-  overflow-x: auto;
-}
-
-.code-body .kw { color: #c792ea; }
-.code-body .fn { color: #82aaff; }
-.code-body .str { color: #c3e88d; }
-.code-body .cm { color: rgba(180,195,220,0.3); }
-.code-body .op { color: #89ddff; }
-.code-body .num { color: #f78c6c; }
-.code-body .var { color: #e8ecf4; }
-.code-body .prop { color: #f07178; }
-
-/* ============================================
-   CTA SECTION
-   ============================================ */
-.cta-section {
-  text-align: center;
-  padding: var(--section-padding) 24px;
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.cta-section .section-title {
-  margin-bottom: 36px;
-}
-
-.cta-buttons {
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-}
-
-/* ============================================
-   FOOTER
-   ============================================ */
-.footer {
-  border-top: 1px solid var(--border-subtle);
-  padding: 80px clamp(24px, 5vw, 80px) 40px;
-  max-width: 1280px;
-  margin: 0 auto;
-}
-
-.footer-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 48px;
-  margin-bottom: 64px;
-}
-
-.footer-col-title {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--text-tertiary);
-  margin-bottom: 20px;
-}
-
-.footer-col a {
-  display: block;
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--text-secondary);
-  padding: 4px 0;
-  transition: color 0.3s var(--ease-ui);
-}
-
-.footer-col a:hover {
-  color: var(--text-primary);
-}
-
-.footer-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 32px;
-  border-top: 1px solid var(--border-subtle);
-}
-
-.footer-wordmark {
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  color: var(--text-tertiary);
-}
-
-.footer-copy {
-  font-size: 13px;
-  color: var(--text-tertiary);
-}
-
-/* ============================================
-   RESPONSIVE
-   ============================================ */
-@media (max-width: 1024px) {
-  .platform-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .philosophy-layout {
-    grid-template-columns: 1fr;
-    gap: 48px;
-  }
-
-  .philosophy-visual {
-    max-width: 400px;
-    margin: 0 auto;
-  }
-
-  .dev-layout {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
-}
-
-@media (max-width: 768px) {
-  .nav-links {
-    display: none;
-  }
-
-  .nav-hamburger {
-    display: flex;
-  }
-
-  .metrics-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-  }
-
-  .usecase-content.active {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
-  .usecase-stat {
-    border-left: none;
-    border-top: 1px solid var(--border-subtle);
-    padding: 24px 0 0;
-  }
-
-  .hero-ctas {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .cta-buttons {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .footer-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 32px;
-  }
-
-  .footer-bottom {
-    flex-direction: column;
-    gap: 12px;
-    text-align: center;
-  }
-
-  .dev-links {
-    flex-direction: column;
-    gap: 12px;
-  }
-}
-
-@media (max-width: 480px) {
-  .metrics-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .usecases-tabs {
-    gap: 4px;
-  }
-
-  .usecase-tab {
-    padding: 8px 14px;
-    font-size: 10px;
-  }
-
-  .footer-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-}
-
-/* ============================================
-   REDUCED MOTION
-   ============================================ */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-
-  .hero-title .char {
-    transform: none;
-    opacity: 1;
-  }
-
-  .hero-etymology,
-  .hero-tagline,
-  .hero-ctas,
-  .scroll-indicator {
-    opacity: 1;
-    transform: none;
-  }
-
-  .hero-line {
-    width: 64px;
-  }
-
-  .hero-glow {
-    opacity: 1;
-  }
-
-  .reveal, .reveal-stagger {
-    opacity: 1;
-    transform: none;
-  }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Noësis — Operative Daten-Intelligenz</title>
+  <meta name="description" content="Noësis verbindet heterogene Datenquellen zu einem kohärenten Wissensgraphen und leitet daraus operative Entscheidungen ab. Für Regierungen, Verteidigung und Fortune-500-Unternehmen.">
+  <meta name="theme-color" content="#070a11">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Outfit:wght@200;300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<!-- ============================================
-     NAVIGATION
-     ============================================ -->
-<nav class="nav" id="nav" role="navigation" aria-label="Hauptnavigation">
-  <a href="#" class="nav-wordmark">NOËSIS</a>
-  <ul class="nav-links">
-    <li><a href="#platform" class="nav-link">Plattform</a></li>
-    <li><a href="#usecases" class="nav-link">Lösungen</a></li>
-    <li><a href="#developers" class="nav-link">Entwickler</a></li>
-    <li><a href="#philosophy" class="nav-link">Unternehmen</a></li>
-    <li><a href="#cta" class="nav-cta">Zugang anfragen</a></li>
-  </ul>
-  <div class="nav-hamburger" id="hamburger" role="button" aria-label="Menü öffnen" tabindex="0">
-    <span></span>
-    <span></span>
-    <span></span>
-  </div>
-</nav>
-
-<div class="mobile-menu" id="mobileMenu">
-  <a href="#platform">Plattform</a>
-  <a href="#usecases">Lösungen</a>
-  <a href="#developers">Entwickler</a>
-  <a href="#philosophy">Unternehmen</a>
-  <a href="#cta" class="nav-cta" style="margin-top: 16px;">Zugang anfragen</a>
-</div>
-
-<!-- ============================================
-     HERO SECTION
-     ============================================ -->
-<section class="hero" id="hero">
-  <canvas class="hero-canvas" id="heroCanvas"></canvas>
-  <div class="hero-glow"></div>
-  <div class="hero-vignette"></div>
-
-  <div class="hero-content">
-    <div class="hero-line"></div>
-    <h1 class="hero-title hero-title-glow" id="heroTitle" aria-label="Noësis"></h1>
-    <p class="hero-etymology">νόησις — the act of pure intellection</p>
-    <p class="hero-tagline">Wir transformieren die komplexesten Datenlandschaften der Welt in operative Intelligenz.</p>
-    <div class="hero-ctas">
-      <a href="#cta" class="btn-primary">Demo anfragen<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
-      <a href="#developers" class="btn-ghost">Dokumentation</a>
-    </div>
+  <!-- LOADING CURTAIN -->
+  <div class="curtain" id="curtain" aria-hidden="true">
+    <div class="curtain-inner"></div>
   </div>
 
-  <div class="scroll-indicator">
-    <span>Scroll</span>
-    <div class="scroll-line"></div>
-  </div>
-</section>
+  <!-- NAVIGATION -->
+  <header class="nav" id="nav" role="banner">
+    <a href="#" class="nav-wordmark" aria-label="Noësis Startseite">NOËSIS</a>
+    <nav class="nav-center" role="navigation" aria-label="Hauptnavigation">
+      <a href="#platform" class="nav-link">Platform</a>
+      <a href="#solutions" class="nav-link">Solutions</a>
+      <a href="#developers" class="nav-link">Developers</a>
+      <a href="#company" class="nav-link">Company</a>
+    </nav>
+    <a href="#contact" class="nav-cta">Request Access</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Menü" aria-expanded="false">
+      <span></span>
+      <span></span>
+    </button>
+  </header>
 
-<!-- ============================================
-     TRUST BAR
-     ============================================ -->
-<section class="trust-bar reveal" aria-label="Vertrauenswürdige Partner">
-  <p class="trust-label">Vertrauen führender Institutionen weltweit</p>
-  <div class="trust-logos">
-    <span class="trust-logo">BUNDESWEHR</span>
-    <span class="trust-logo">NATO</span>
-    <span class="trust-logo">ESA</span>
-    <span class="trust-logo">SIEMENS</span>
-    <span class="trust-logo">ALLIANZ</span>
-    <span class="trust-logo">FRAUNHOFER</span>
-  </div>
-</section>
-
-<div class="glow-divider"><div class="line"></div></div>
-
-<!-- ============================================
-     METRICS SECTION
-     ============================================ -->
-<section class="section" id="metrics">
-  <div class="metrics-grid">
-    <div class="metric-item reveal-stagger">
-      <div class="metric-number" data-target="147" data-suffix="+">0</div>
-      <div class="metric-label">Enterprise-Kunden</div>
-    </div>
-    <div class="metric-item reveal-stagger">
-      <div class="metric-number" data-target="38" data-suffix=" Mrd">0</div>
-      <div class="metric-label">Datenpunkte / Tag</div>
-    </div>
-    <div class="metric-item reveal-stagger">
-      <div class="metric-number" data-target="99.97" data-suffix="%" data-decimals="2">0</div>
-      <div class="metric-label">Uptime</div>
-    </div>
-    <div class="metric-item reveal-stagger">
-      <div class="metric-number" data-target="12" data-suffix="ms">0</div>
-      <div class="metric-label">Ø Latenz</div>
-    </div>
-  </div>
-</section>
-
-<div class="glow-divider"><div class="line"></div></div>
-
-<!-- ============================================
-     PLATFORM SECTION
-     ============================================ -->
-<section class="section" id="platform">
-  <div class="reveal">
-    <p class="section-label">Die Plattform</p>
-    <h2 class="section-title">Drei Säulen.<br>Ein Wissensgraph.</h2>
-    <p class="section-desc">Noësis vereint Datenintegration, maschinelle Intelligenz und operative Entscheidungsfindung in einer kohärenten Architektur. Keine Silos. Keine Latenz. Keine Kompromisse.</p>
+  <!-- MOBILE OVERLAY -->
+  <div class="mobile-overlay" id="mobileOverlay" aria-hidden="true">
+    <nav class="mobile-nav">
+      <a href="#platform">Platform</a>
+      <a href="#solutions">Solutions</a>
+      <a href="#developers">Developers</a>
+      <a href="#company">Company</a>
+      <a href="#contact" class="mobile-cta">Request Access</a>
+    </nav>
   </div>
 
-  <div class="platform-grid">
-    <div class="platform-card reveal-stagger">
-      <div class="platform-icon">◈</div>
-      <h3 class="platform-card-title">Noësis Foundry</h3>
-      <p class="platform-card-desc">Heterogene Datenquellen werden in Echtzeit zu einem semantischen Wissensgraphen verwoben. Ontologie-getrieben, schema-agnostisch, unbegrenzt skalierbar.</p>
-    </div>
-    <div class="platform-card reveal-stagger">
-      <div class="platform-icon">◇</div>
-      <h3 class="platform-card-title">Noësis Cortex</h3>
-      <p class="platform-card-desc">Die KI-Analyse-Engine erkennt Muster, Anomalien und kausale Zusammenhänge — bevor sie in konventionellen Systemen sichtbar werden.</p>
-    </div>
-    <div class="platform-card reveal-stagger">
-      <div class="platform-icon">△</div>
-      <h3 class="platform-card-title">Noësis Apollo</h3>
-      <p class="platform-card-desc">Von der Erkenntnis zur Handlung. Apollo orchestriert operative Workflows und macht Intelligenz in der realen Welt wirksam.</p>
-    </div>
-  </div>
-</section>
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="hero" aria-label="Noësis Hero">
+      <canvas class="hero-particles" id="particleCanvas" aria-hidden="true"></canvas>
+      <div class="hero-aurora" aria-hidden="true"></div>
+      <div class="hero-depth" aria-hidden="true"></div>
 
-<div class="glow-divider"><div class="line"></div></div>
-
-<!-- ============================================
-     PHILOSOPHY SECTION
-     ============================================ -->
-<section class="section" id="philosophy">
-  <div class="philosophy-layout">
-    <div class="reveal">
-      <p class="section-label">Philosophie</p>
-      <h2 class="section-title">Technologie im Dienst<br>der Erkenntnis</h2>
-      <p class="section-desc">Wir glauben, dass die mächtigsten Werkzeuge jene sind, die dem menschlichen Urteil dienen — nicht es ersetzen.</p>
-      <div class="philosophy-principles">
-        <div class="principle">
-          <div class="principle-dot"></div>
-          <div>
-            <h4 class="principle-title">Digitale Souveränität</h4>
-            <p class="principle-desc">Daten verbleiben unter der Kontrolle ihrer Eigentümer. Unsere Infrastruktur ist on-premise, air-gapped und nach höchsten Sicherheitsstandards zertifiziert.</p>
-          </div>
+      <div class="hero-content">
+        <div class="hero-overline" aria-hidden="true">
+          <span class="hero-overline-line"></span>
+          <span class="hero-overline-text">OPERATIVE DATEN-INTELLIGENZ</span>
+          <span class="hero-overline-line"></span>
         </div>
-        <div class="principle">
-          <div class="principle-dot"></div>
-          <div>
-            <h4 class="principle-title">Radikale Transparenz</h4>
-            <p class="principle-desc">Jede Empfehlung unserer Systeme ist nachvollziehbar. Wir liefern keine Black Boxes, sondern auditierbare Entscheidungsketten.</p>
-          </div>
-        </div>
-        <div class="principle">
-          <div class="principle-dot"></div>
-          <div>
-            <h4 class="principle-title">Interoperabilität</h4>
-            <p class="principle-desc">Noësis integriert sich nahtlos in bestehende IT-Landschaften. Offene APIs, standardisierte Protokolle, keine Vendor-Lock-ins.</p>
-          </div>
+
+        <h1 class="hero-title" id="heroTitle" aria-label="Noësis">
+          <span class="char" data-char="N">N</span><span class="char" data-char="o">o</span><span class="char char--e" data-char="ë">ë</span><span class="char" data-char="s">s</span><span class="char" data-char="i">i</span><span class="char" data-char="s">s</span>
+        </h1>
+
+        <p class="hero-etymology">
+          <span class="etymology-greek">νόησις</span>
+          <span class="etymology-dash">—</span>
+          <span class="etymology-meaning">the act of pure intellection</span>
+        </p>
+
+        <p class="hero-tagline">Wir transformieren die komplexesten Datenlandschaften<br class="hide-mobile"> der Welt in operative Intelligenz.</p>
+
+        <div class="hero-actions">
+          <a href="#contact" class="btn btn--primary">
+            <span>Demo anfragen</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <a href="#developers" class="btn btn--ghost">
+            <span>Dokumentation</span>
+          </a>
         </div>
       </div>
-    </div>
-    <div class="philosophy-visual reveal">
-      <canvas class="philosophy-canvas" id="philosophyCanvas"></canvas>
-    </div>
-  </div>
-</section>
 
-<div class="glow-divider"><div class="line"></div></div>
+      <div class="hero-scroll" aria-hidden="true">
+        <div class="hero-scroll-track">
+          <div class="hero-scroll-thumb"></div>
+        </div>
+      </div>
+    </section>
 
-<!-- ============================================
-     USE CASES
-     ============================================ -->
-<section class="section" id="usecases">
-  <div class="reveal">
-    <p class="section-label">Anwendungsbereiche</p>
-    <h2 class="section-title">Operative Intelligenz.<br>Jeder Sektor.</h2>
-    <p class="section-desc">Von der Verteidigung bis zur Finanzwelt — Noësis operiert dort, wo Komplexität auf Dringlichkeit trifft.</p>
-  </div>
+    <!-- TRUST -->
+    <section class="trust" aria-label="Vertrauenswürdige Partner">
+      <p class="trust-label">Vertrauen führender Institutionen weltweit</p>
+      <div class="trust-row">
+        <span class="trust-name" data-reveal>BUNDESWEHR</span>
+        <span class="trust-name" data-reveal>NATO</span>
+        <span class="trust-name" data-reveal>EUROPEAN SPACE AGENCY</span>
+        <span class="trust-name" data-reveal>SIEMENS</span>
+        <span class="trust-name" data-reveal>DEUTSCHE BANK</span>
+        <span class="trust-name" data-reveal>BOSCH</span>
+      </div>
+    </section>
 
-  <div class="usecases-tabs reveal">
-    <button class="usecase-tab active" data-tab="defense">Verteidigung</button>
-    <button class="usecase-tab" data-tab="health">Gesundheitswesen</button>
-    <button class="usecase-tab" data-tab="energy">Energie & Infrastruktur</button>
-    <button class="usecase-tab" data-tab="finance">Finanzinstitutionen</button>
-  </div>
+    <div class="divider" aria-hidden="true"><div class="divider-line"></div></div>
 
-  <div class="usecase-content active reveal" id="tab-defense">
-    <div class="usecase-text">
-      <h3>Verteidigung &amp; Nachrichtendienste</h3>
-      <p>Lagebilder aus tausenden heterogenen Quellen in Echtzeit fusioniert. Noësis ermöglicht Entscheidungsträgern, die operative Realität in ihrer vollen Komplexität zu erfassen — nicht erst Stunden später, sondern jetzt.</p>
-    </div>
-    <div class="usecase-stat">
-      <div class="usecase-stat-number">93%</div>
-      <div class="usecase-stat-label">Reduktion der<br>Analysedauer</div>
-    </div>
-  </div>
+    <!-- METRICS -->
+    <section class="metrics section" id="metrics" aria-label="Kennzahlen">
+      <div class="metrics-grid">
+        <div class="metric" data-reveal>
+          <span class="metric-value" data-count-to="147" data-suffix="+">0</span>
+          <span class="metric-label">Enterprise-Kunden</span>
+        </div>
+        <div class="metric" data-reveal>
+          <span class="metric-value" data-count-to="38" data-suffix=" Mrd">0</span>
+          <span class="metric-label">Datenpunkte / Tag</span>
+        </div>
+        <div class="metric" data-reveal>
+          <span class="metric-value" data-count-to="99.97" data-suffix="%" data-decimals="2">0</span>
+          <span class="metric-label">Verfügbarkeit</span>
+        </div>
+        <div class="metric" data-reveal>
+          <span class="metric-value" data-count-to="12" data-suffix="ms">0</span>
+          <span class="metric-label">Ø Latenz</span>
+        </div>
+      </div>
+    </section>
 
-  <div class="usecase-content" id="tab-health">
-    <div class="usecase-text">
-      <h3>Gesundheitswesen</h3>
-      <p>Patientendaten, Forschungsergebnisse und Versorgungsketten werden zu einem kohärenten Wissensnetz verbunden. Noësis identifiziert kritische Zusammenhänge, die über Diagnosesysteme hinausgehen.</p>
-    </div>
-    <div class="usecase-stat">
-      <div class="usecase-stat-number">4.2×</div>
-      <div class="usecase-stat-label">Schnellere<br>Mustererkennung</div>
-    </div>
-  </div>
+    <div class="divider" aria-hidden="true"><div class="divider-line"></div></div>
 
-  <div class="usecase-content" id="tab-energy">
-    <div class="usecase-text">
-      <h3>Energie &amp; Infrastruktur</h3>
-      <p>Kritische Infrastrukturen erfordern vorausschauende Intelligenz. Noësis überwacht, prognostiziert und optimiert komplexe Versorgungsnetzwerke — von Stromnetzen bis zu Lieferketten.</p>
-    </div>
-    <div class="usecase-stat">
-      <div class="usecase-stat-number">67%</div>
-      <div class="usecase-stat-label">Weniger ungeplante<br>Ausfälle</div>
-    </div>
-  </div>
+    <!-- PLATFORM -->
+    <section class="section platform" id="platform" aria-label="Die Plattform">
+      <header class="section-header" data-reveal>
+        <span class="section-tag">Die Plattform</span>
+        <h2 class="section-heading">Drei Säulen.<br>Ein Wissensgraph.</h2>
+        <p class="section-lead">Noësis vereint Datenintegration, maschinelle Intelligenz und operative Entscheidungsfindung in einer kohärenten Architektur — ohne Silos, ohne Latenz, ohne Kompromisse.</p>
+      </header>
 
-  <div class="usecase-content" id="tab-finance">
-    <div class="usecase-text">
-      <h3>Finanzinstitutionen</h3>
-      <p>Risikobewertung in Echtzeit über Millionen von Transaktionen, Marktdaten und regulatorischen Signalen. Noësis macht Compliance von einer Pflicht zu einem strategischen Vorteil.</p>
-    </div>
-    <div class="usecase-stat">
-      <div class="usecase-stat-number">12ms</div>
-      <div class="usecase-stat-label">Ø Latenz bei<br>Risikobewertung</div>
-    </div>
-  </div>
-</section>
+      <div class="cards">
+        <article class="card" data-reveal>
+          <div class="card-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1"><polygon points="16,2 30,10 30,22 16,30 2,22 2,10"/><line x1="16" y1="2" x2="16" y2="30"/><line x1="2" y1="10" x2="30" y2="22"/><line x1="30" y1="10" x2="2" y2="22"/></svg></div>
+          <h3 class="card-title">Noësis Foundry</h3>
+          <p class="card-subtitle">Datenintegration & Ontologie</p>
+          <p class="card-text">Heterogene Datenquellen werden in Echtzeit zu einem semantischen Wissensgraphen verwoben. Ontologie-getrieben, schema-agnostisch, unbegrenzt skalierbar. Verbindung in Minuten statt Monaten.</p>
+        </article>
 
-<div class="glow-divider"><div class="line"></div></div>
+        <article class="card" data-reveal>
+          <div class="card-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="8"/><circle cx="16" cy="16" r="2"/><line x1="16" y1="2" x2="16" y2="8"/><line x1="16" y1="24" x2="16" y2="30"/><line x1="2" y1="16" x2="8" y2="16"/><line x1="24" y1="16" x2="30" y2="16"/></svg></div>
+          <h3 class="card-title">Noësis Cortex</h3>
+          <p class="card-subtitle">KI-Analyse-Engine</p>
+          <p class="card-text">Echtzeit-Mustererkennung, Anomalie-Detektion und prädiktive Modelle auf dem eigenen Wissensgraphen. Cortex erkennt kausale Zusammenhänge, bevor sie in konventionellen Systemen sichtbar werden.</p>
+        </article>
 
-<!-- ============================================
-     DEVELOPER SECTION
-     ============================================ -->
-<section class="section" id="developers">
-  <div class="dev-layout">
-    <div class="reveal">
-      <p class="section-label">Für Entwickler</p>
-      <h2 class="section-title">Gebaut für Ingenieure, die keine Kompromisse machen.</h2>
-      <p class="section-desc">Typsichere APIs, umfassende SDKs und eine Dokumentation, die den Namen verdient. Integration in Minuten, nicht Monaten.</p>
-      <div class="dev-links">
-        <a href="#" class="dev-link">API-Referenz <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
-        <a href="#" class="dev-link">SDK-Dokumentation <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
-        <a href="#" class="dev-link">GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+        <article class="card" data-reveal>
+          <div class="card-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1"><polygon points="16,2 28,28 4,28"/><line x1="16" y1="12" x2="16" y2="20"/><circle cx="16" cy="24" r="1"/></svg></div>
+          <h3 class="card-title">Noësis Apollo</h3>
+          <p class="card-subtitle">Operative Entscheidungsplattform</p>
+          <p class="card-text">Von der Erkenntnis zur Handlung. Apollo orchestriert operative Workflows mit vollständigem Audit-Trail und macht Intelligenz in der realen Welt wirksam.</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="divider" aria-hidden="true"><div class="divider-line"></div></div>
+
+    <!-- PHILOSOPHY -->
+    <section class="section philosophy" id="company" aria-label="Philosophie">
+      <div class="philosophy-split">
+        <div class="philosophy-text" data-reveal>
+          <span class="section-tag">Philosophie</span>
+          <h2 class="section-heading">Software, die ihren<br>Nutzern dient —<br>nicht umgekehrt.</h2>
+          <p class="section-lead">Die mächtigsten Werkzeuge sind jene, die dem menschlichen Urteil dienen. Nicht es ersetzen.</p>
+
+          <div class="principles">
+            <div class="principle">
+              <div class="principle-marker"></div>
+              <div class="principle-body">
+                <h4 class="principle-title">Digitale Souveränität</h4>
+                <p class="principle-desc">Daten verbleiben unter der Kontrolle ihrer Eigentümer. On-premise, air-gapped, nach höchsten Sicherheitsstandards zertifiziert.</p>
+              </div>
+            </div>
+            <div class="principle">
+              <div class="principle-marker"></div>
+              <div class="principle-body">
+                <h4 class="principle-title">Radikale Transparenz</h4>
+                <p class="principle-desc">Keine Black Boxes. Jede Empfehlung ist nachvollziehbar, jede Entscheidungskette auditierbar.</p>
+              </div>
+            </div>
+            <div class="principle">
+              <div class="principle-marker"></div>
+              <div class="principle-body">
+                <h4 class="principle-title">Interoperabilität</h4>
+                <p class="principle-desc">Offene APIs, standardisierte Protokolle, keine Vendor-Lock-ins. Noësis integriert sich nahtlos in bestehende IT-Landschaften.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="philosophy-visual" data-reveal>
+          <canvas class="graph-canvas" id="graphCanvas" aria-hidden="true"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider" aria-hidden="true"><div class="divider-line"></div></div>
+
+    <!-- SOLUTIONS / USE CASES -->
+    <section class="section solutions" id="solutions" aria-label="Anwendungsbereiche">
+      <header class="section-header" data-reveal>
+        <span class="section-tag">Anwendungsbereiche</span>
+        <h2 class="section-heading">Operative Intelligenz.<br>Jeder Sektor.</h2>
+        <p class="section-lead">Noësis operiert dort, wo Komplexität auf Dringlichkeit trifft.</p>
+      </header>
+
+      <div class="solutions-tabs" data-reveal>
+        <button class="sol-tab active" data-panel="sol-defense" aria-selected="true">Verteidigung</button>
+        <button class="sol-tab" data-panel="sol-health" aria-selected="false">Gesundheit</button>
+        <button class="sol-tab" data-panel="sol-energy" aria-selected="false">Energie</button>
+        <button class="sol-tab" data-panel="sol-finance" aria-selected="false">Finanzen</button>
+      </div>
+
+      <div class="solutions-panels">
+        <div class="sol-panel active" id="sol-defense">
+          <div class="sol-body">
+            <h3 class="sol-title">Verteidigung &amp; Nachrichtendienste</h3>
+            <p class="sol-text">Lagebilder aus tausenden heterogenen Quellen in Echtzeit fusioniert. Noësis ermöglicht Entscheidungsträgern, die operative Realität in ihrer vollen Komplexität zu erfassen — nicht erst Stunden später, sondern jetzt.</p>
+          </div>
+          <div class="sol-metric">
+            <span class="sol-metric-value">93%</span>
+            <span class="sol-metric-label">Reduktion der Analysedauer</span>
+          </div>
+        </div>
+        <div class="sol-panel" id="sol-health">
+          <div class="sol-body">
+            <h3 class="sol-title">Gesundheitswesen</h3>
+            <p class="sol-text">Patientendaten, Forschungsergebnisse und Versorgungsketten als kohärentes Wissensnetz. Noësis identifiziert kritische Zusammenhänge, die über konventionelle Diagnosesysteme hinausgehen.</p>
+          </div>
+          <div class="sol-metric">
+            <span class="sol-metric-value">4.2×</span>
+            <span class="sol-metric-label">Schnellere Mustererkennung</span>
+          </div>
+        </div>
+        <div class="sol-panel" id="sol-energy">
+          <div class="sol-body">
+            <h3 class="sol-title">Energie &amp; Infrastruktur</h3>
+            <p class="sol-text">Kritische Infrastrukturen erfordern vorausschauende Intelligenz. Noësis überwacht, prognostiziert und optimiert komplexe Versorgungsnetzwerke — von Stromnetzen bis zu Lieferketten.</p>
+          </div>
+          <div class="sol-metric">
+            <span class="sol-metric-value">67%</span>
+            <span class="sol-metric-label">Weniger ungeplante Ausfälle</span>
+          </div>
+        </div>
+        <div class="sol-panel" id="sol-finance">
+          <div class="sol-body">
+            <h3 class="sol-title">Finanzinstitutionen</h3>
+            <p class="sol-text">Risikobewertung in Echtzeit über Millionen von Transaktionen, Marktdaten und regulatorischen Signalen. Compliance wird vom Pflichtprogramm zum strategischen Vorteil.</p>
+          </div>
+          <div class="sol-metric">
+            <span class="sol-metric-value">12ms</span>
+            <span class="sol-metric-label">Ø Latenz bei Risikobewertung</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider" aria-hidden="true"><div class="divider-line"></div></div>
+
+    <!-- DEVELOPERS -->
+    <section class="section developers" id="developers" aria-label="Für Entwickler">
+      <div class="dev-split">
+        <div class="dev-text" data-reveal>
+          <span class="section-tag">Für Entwickler</span>
+          <h2 class="section-heading">Gebaut für Ingenieure,<br>die keine Kompromisse<br>machen.</h2>
+          <p class="section-lead">Typsichere APIs, umfassende SDKs und eine Dokumentation, die den Namen verdient. Integration in Minuten, nicht Monaten.</p>
+          <div class="dev-links">
+            <a href="#" class="dev-link">
+              API-Referenz
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+            </a>
+            <a href="#" class="dev-link">
+              SDK-Docs
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+            </a>
+            <a href="#" class="dev-link">
+              GitHub
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="dev-code" data-reveal>
+          <div class="code-window">
+            <div class="code-chrome">
+              <div class="code-dots"><i></i><i></i><i></i></div>
+              <span class="code-filename">integration.py</span>
+            </div>
+            <pre class="code-body"><code><em class="ck">from</em> <em class="cf">noesis</em> <em class="ck">import</em> <em class="cf">Client</em>, <em class="cf">Graph</em>
+
+<em class="cc"># Verbindung herstellen</em>
+<em class="cv">client</em> <em class="co">=</em> <em class="cf">Client</em>(<em class="cp">api_key</em><em class="co">=</em><em class="cs">"ns_live_..."</em>)
+<em class="cv">graph</em> <em class="co">=</em> <em class="cv">client</em>.<em class="cf">graph</em>(<em class="cs">"operations"</em>)
+
+<em class="cc"># Quellen anbinden</em>
+<em class="cv">graph</em>.<em class="cf">connect</em>([
+    <em class="cs">"postgres://db.internal"</em>,
+    <em class="cs">"s3://sensor-data-lake"</em>,
+    <em class="cs">"kafka://events.stream"</em>,
+])
+
+<em class="cc"># Echtzeit-Abfrage</em>
+<em class="cv">insights</em> <em class="co">=</em> <em class="cv">graph</em>.<em class="cf">query</em>(
+    <em class="cs">"Anomalien letzte 24h"</em>,
+    <em class="cp">confidence</em><em class="co">=</em><em class="cn">0.95</em>,
+    <em class="cp">limit</em><em class="co">=</em><em class="cn">50</em>
+)
+
+<em class="ck">for</em> <em class="cv">i</em> <em class="ck">in</em> <em class="cv">insights</em>:
+    <em class="cf">print</em>(<em class="cv">i</em>.<em class="cp">severity</em>, <em class="cv">i</em>.<em class="cp">entity</em>, <em class="cv">i</em>.<em class="cp">description</em>)</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider" aria-hidden="true"><div class="divider-line"></div></div>
+
+    <!-- CTA -->
+    <section class="section cta" id="contact" aria-label="Kontakt">
+      <div class="cta-inner" data-reveal>
+        <h2 class="cta-heading">Bereit für operative<br>Intelligenz?</h2>
+        <p class="cta-sub">Sprechen Sie mit unserem Team. Wir zeigen Ihnen, was Noësis für Ihre Organisation leisten kann.</p>
+        <div class="cta-actions">
+          <a href="#" class="btn btn--primary btn--lg">
+            <span>Demo anfragen</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <a href="#developers" class="btn btn--ghost btn--lg"><span>Dokumentation</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4 class="footer-heading">Produkte</h4>
+          <a href="#">Noësis Foundry</a>
+          <a href="#">Noësis Cortex</a>
+          <a href="#">Noësis Apollo</a>
+          <a href="#">Preise</a>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-heading">Ressourcen</h4>
+          <a href="#">Dokumentation</a>
+          <a href="#">API-Referenz</a>
+          <a href="#">Fallstudien</a>
+          <a href="#">Blog</a>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-heading">Unternehmen</h4>
+          <a href="#">Über Noësis</a>
+          <a href="#">Karriere</a>
+          <a href="#">Presse</a>
+          <a href="#">Kontakt</a>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-heading">Rechtliches</h4>
+          <a href="#">Datenschutz</a>
+          <a href="#">Impressum</a>
+          <a href="#">AGB</a>
+          <a href="#">Sicherheit</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span class="footer-mark">NOËSIS</span>
+        <span class="footer-copy">&copy; 2025 Noësis Technologies GmbH</span>
       </div>
     </div>
-    <div class="code-block reveal">
-      <div class="code-header">
-        <div class="code-dot"></div>
-        <div class="code-dot"></div>
-        <div class="code-dot"></div>
-        <span class="code-filename">integration.py</span>
-      </div>
-      <div class="code-body">
-<span class="kw">from</span> <span class="fn">noesis</span> <span class="kw">import</span> <span class="fn">Client</span><br>
-<br>
-<span class="cm"># Wissensgraph initialisieren</span><br>
-<span class="var">client</span> <span class="op">=</span> <span class="fn">Client</span><span class="op">(</span><span class="prop">api_key</span><span class="op">=</span><span class="str">"ns_live_..."</span><span class="op">)</span><br>
-<br>
-<span class="cm"># Datenquellen verbinden</span><br>
-<span class="var">graph</span> <span class="op">=</span> <span class="var">client</span><span class="op">.</span><span class="fn">graph</span><span class="op">(</span><span class="str">"operations"</span><span class="op">)</span><br>
-<span class="var">graph</span><span class="op">.</span><span class="fn">connect</span><span class="op">([</span><br>
-&nbsp;&nbsp;<span class="str">"postgres://db.internal"</span><span class="op">,</span><br>
-&nbsp;&nbsp;<span class="str">"s3://sensor-data-lake"</span><span class="op">,</span><br>
-&nbsp;&nbsp;<span class="str">"kafka://events.stream"</span><br>
-<span class="op">])</span><br>
-<br>
-<span class="cm"># Echtzeit-Abfrage</span><br>
-<span class="var">insights</span> <span class="op">=</span> <span class="var">graph</span><span class="op">.</span><span class="fn">query</span><span class="op">(</span><br>
-&nbsp;&nbsp;<span class="str">"Anomalien der letzten 24h"</span><span class="op">,</span><br>
-&nbsp;&nbsp;<span class="prop">confidence</span><span class="op">=</span><span class="num">0.95</span><br>
-<span class="op">)</span><br>
-<br>
-<span class="kw">for</span> <span class="var">insight</span> <span class="kw">in</span> <span class="var">insights</span><span class="op">:</span><br>
-&nbsp;&nbsp;<span class="fn">print</span><span class="op">(</span><span class="var">insight</span><span class="op">.</span><span class="prop">severity</span><span class="op">,</span> <span class="var">insight</span><span class="op">.</span><span class="prop">description</span><span class="op">)</span>
-      </div>
-    </div>
-  </div>
-</section>
+  </footer>
 
-<div class="glow-divider"><div class="line"></div></div>
-
-<!-- ============================================
-     CTA SECTION
-     ============================================ -->
-<section class="cta-section reveal" id="cta">
-  <h2 class="section-title">Bereit für operative Intelligenz?</h2>
-  <p class="section-desc" style="margin: 0 auto 40px; text-align: center;">Sprechen Sie mit unserem Team über Ihre spezifischen Anforderungen. Wir zeigen Ihnen, was Noësis für Ihre Organisation leisten kann.</p>
-  <div class="cta-buttons">
-    <a href="#" class="btn-primary">Demo anfragen <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
-    <a href="#developers" class="btn-ghost">Dokumentation</a>
-  </div>
-</section>
-
-<!-- ============================================
-     FOOTER
-     ============================================ -->
-<footer class="footer" role="contentinfo">
-  <div class="footer-grid">
-    <div class="footer-col">
-      <h4 class="footer-col-title">Produkte</h4>
-      <a href="#">Noësis Foundry</a>
-      <a href="#">Noësis Cortex</a>
-      <a href="#">Noësis Apollo</a>
-      <a href="#">Preise</a>
-    </div>
-    <div class="footer-col">
-      <h4 class="footer-col-title">Ressourcen</h4>
-      <a href="#">Dokumentation</a>
-      <a href="#">API-Referenz</a>
-      <a href="#">Fallstudien</a>
-      <a href="#">Blog</a>
-    </div>
-    <div class="footer-col">
-      <h4 class="footer-col-title">Unternehmen</h4>
-      <a href="#">Über Noësis</a>
-      <a href="#">Karriere</a>
-      <a href="#">Presse</a>
-      <a href="#">Kontakt</a>
-    </div>
-    <div class="footer-col">
-      <h4 class="footer-col-title">Rechtliches</h4>
-      <a href="#">Datenschutz</a>
-      <a href="#">Impressum</a>
-      <a href="#">AGB</a>
-      <a href="#">Sicherheit</a>
-    </div>
-  </div>
-  <div class="footer-bottom">
-    <span class="footer-wordmark">NOËSIS</span>
-    <span class="footer-copy">© 2025 Noësis Technologies GmbH. Alle Rechte vorbehalten.</span>
-  </div>
-</footer>
-
-<!-- ============================================
-     JAVASCRIPT
-     ============================================ -->
-<script>
-(function() {
-  'use strict';
-
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ========================================
-     HERO TITLE — CHARACTER ANIMATION
-     ======================================== */
-  const heroTitle = document.getElementById('heroTitle');
-  const titleText = 'Noësis';
-  const chars = titleText.split('');
-
-  chars.forEach(function(char, i) {
-    const span = document.createElement('span');
-    span.textContent = char;
-    span.className = 'char' + (char === 'ë' ? ' char-e' : '');
-    span.style.animationDelay = (500 + i * 70) + 'ms';
-    heroTitle.appendChild(span);
-  });
-
-  /* ========================================
-     PARTICLE FIELD (HERO CANVAS)
-     ======================================== */
-  const canvas = document.getElementById('heroCanvas');
-  const ctx = canvas.getContext('2d');
-  let particles = [];
-  let mouseX = -1000;
-  let mouseY = -1000;
-  const isMobile = window.innerWidth < 768;
-  const particleCount = isMobile ? 50 : 100;
-
-  function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-
-  function createParticles() {
-    particles = [];
-    for (let i = 0; i < particleCount; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        vx: (Math.random() - 0.5) * 0.3,
-        vy: (Math.random() - 0.5) * 0.3,
-        r: Math.random() * 1.5 + 0.5,
-        opacity: Math.random() * 0.3 + 0.1
-      });
-    }
-  }
-
-  function drawParticles() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-
-      // Mouse repulsion
-      const dx = p.x - mouseX;
-      const dy = p.y - mouseY;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 150) {
-        const force = (150 - dist) / 150;
-        p.vx += (dx / dist) * force * 0.3;
-        p.vy += (dy / dist) * force * 0.3;
-      }
-
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vx *= 0.99;
-      p.vy *= 0.99;
-
-      // Wrap
-      if (p.x < 0) p.x = canvas.width;
-      if (p.x > canvas.width) p.x = 0;
-      if (p.y < 0) p.y = canvas.height;
-      if (p.y > canvas.height) p.y = 0;
-
-      // Draw particle
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(180,200,255,' + p.opacity + ')';
-      ctx.fill();
-
-      // Draw connections
-      for (let j = i + 1; j < particles.length; j++) {
-        const p2 = particles[j];
-        const cdx = p.x - p2.x;
-        const cdy = p.y - p2.y;
-        const cdist = Math.sqrt(cdx * cdx + cdy * cdy);
-        if (cdist < 120) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.strokeStyle = 'rgba(140,170,255,' + (0.06 * (1 - cdist / 120)) + ')';
-          ctx.lineWidth = 0.5;
-          ctx.stroke();
-        }
-      }
-    }
-
-    if (!reducedMotion) {
-      requestAnimationFrame(drawParticles);
-    }
-  }
-
-  resizeCanvas();
-  createParticles();
-  if (!reducedMotion) {
-    drawParticles();
-  }
-
-  window.addEventListener('resize', function() {
-    resizeCanvas();
-    createParticles();
-  });
-
-  if (!isMobile) {
-    document.addEventListener('mousemove', function(e) {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-    });
-  }
-
-  /* ========================================
-     PHILOSOPHY KNOWLEDGE GRAPH CANVAS
-     ======================================== */
-  const phCanvas = document.getElementById('philosophyCanvas');
-  const phCtx = phCanvas.getContext('2d');
-  let phNodes = [];
-  let phAnimId = null;
-
-  function resizePhCanvas() {
-    const rect = phCanvas.parentElement.getBoundingClientRect();
-    phCanvas.width = rect.width;
-    phCanvas.height = rect.height;
-  }
-
-  function createPhNodes() {
-    phNodes = [];
-    const cx = phCanvas.width / 2;
-    const cy = phCanvas.height / 2;
-    const count = 18;
-    for (let i = 0; i < count; i++) {
-      const angle = (i / count) * Math.PI * 2 + Math.random() * 0.5;
-      const radius = 60 + Math.random() * (Math.min(cx, cy) - 80);
-      phNodes.push({
-        x: cx + Math.cos(angle) * radius,
-        y: cy + Math.sin(angle) * radius,
-        baseX: cx + Math.cos(angle) * radius,
-        baseY: cy + Math.sin(angle) * radius,
-        r: 2 + Math.random() * 3,
-        phase: Math.random() * Math.PI * 2,
-        speed: 0.003 + Math.random() * 0.005,
-        amplitude: 4 + Math.random() * 8
-      });
-    }
-  }
-
-  function drawPhGraph(time) {
-    phCtx.clearRect(0, 0, phCanvas.width, phCanvas.height);
-
-    for (let i = 0; i < phNodes.length; i++) {
-      const n = phNodes[i];
-      n.x = n.baseX + Math.sin(time * n.speed + n.phase) * n.amplitude;
-      n.y = n.baseY + Math.cos(time * n.speed * 0.7 + n.phase) * n.amplitude;
-    }
-
-    // Edges
-    for (let i = 0; i < phNodes.length; i++) {
-      for (let j = i + 1; j < phNodes.length; j++) {
-        const dx = phNodes[i].x - phNodes[j].x;
-        const dy = phNodes[i].y - phNodes[j].y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 140) {
-          phCtx.beginPath();
-          phCtx.moveTo(phNodes[i].x, phNodes[i].y);
-          phCtx.lineTo(phNodes[j].x, phNodes[j].y);
-          phCtx.strokeStyle = 'rgba(140,170,255,' + (0.12 * (1 - dist / 140)) + ')';
-          phCtx.lineWidth = 0.6;
-          phCtx.stroke();
-        }
-      }
-    }
-
-    // Nodes
-    for (let i = 0; i < phNodes.length; i++) {
-      const n = phNodes[i];
-      phCtx.beginPath();
-      phCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-      phCtx.fillStyle = 'rgba(140,170,255,0.35)';
-      phCtx.fill();
-
-      // Glow
-      phCtx.beginPath();
-      phCtx.arc(n.x, n.y, n.r * 3, 0, Math.PI * 2);
-      phCtx.fillStyle = 'rgba(140,170,255,0.04)';
-      phCtx.fill();
-    }
-
-    if (!reducedMotion) {
-      phAnimId = requestAnimationFrame(function() { drawPhGraph(Date.now()); });
-    }
-  }
-
-  // Init philosophy canvas on visibility
-  let phInitialized = false;
-
-  /* ========================================
-     NAV SCROLL BEHAVIOR
-     ======================================== */
-  const nav = document.getElementById('nav');
-  let lastScroll = 0;
-
-  window.addEventListener('scroll', function() {
-    const st = window.scrollY;
-    if (st > 50) {
-      nav.classList.add('scrolled');
-    } else {
-      nav.classList.remove('scrolled');
-    }
-    lastScroll = st;
-  }, { passive: true });
-
-  /* ========================================
-     HAMBURGER MENU
-     ======================================== */
-  const hamburger = document.getElementById('hamburger');
-  const mobileMenu = document.getElementById('mobileMenu');
-
-  hamburger.addEventListener('click', function() {
-    hamburger.classList.toggle('active');
-    mobileMenu.classList.toggle('active');
-    document.body.style.overflow = mobileMenu.classList.contains('active') ? 'hidden' : '';
-  });
-
-  // Close mobile menu on link click
-  mobileMenu.querySelectorAll('a').forEach(function(link) {
-    link.addEventListener('click', function() {
-      hamburger.classList.remove('active');
-      mobileMenu.classList.remove('active');
-      document.body.style.overflow = '';
-    });
-  });
-
-  hamburger.addEventListener('keydown', function(e) {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      hamburger.click();
-    }
-  });
-
-  /* ========================================
-     INTERSECTION OBSERVER — SCROLL REVEALS
-     ======================================== */
-  const revealObserver = new IntersectionObserver(function(entries) {
-    entries.forEach(function(entry) {
-      if (entry.isIntersecting) {
-        // Stagger children
-        if (entry.target.parentElement) {
-          const siblings = Array.from(entry.target.parentElement.querySelectorAll('.reveal-stagger'));
-          const idx = siblings.indexOf(entry.target);
-          if (idx >= 0) {
-            entry.target.style.transitionDelay = (idx * 60) + 'ms';
-          }
-        }
-        entry.target.classList.add('visible');
-        revealObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-
-  document.querySelectorAll('.reveal, .reveal-stagger').forEach(function(el) {
-    revealObserver.observe(el);
-  });
-
-  /* ========================================
-     GLOW DIVIDER OBSERVER
-     ======================================== */
-  const dividerObserver = new IntersectionObserver(function(entries) {
-    entries.forEach(function(entry) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        dividerObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.5 });
-
-  document.querySelectorAll('.glow-divider .line').forEach(function(el) {
-    dividerObserver.observe(el);
-  });
-
-  /* ========================================
-     PHILOSOPHY CANVAS OBSERVER
-     ======================================== */
-  const phCanvasObserver = new IntersectionObserver(function(entries) {
-    entries.forEach(function(entry) {
-      if (entry.isIntersecting && !phInitialized) {
-        phInitialized = true;
-        resizePhCanvas();
-        createPhNodes();
-        if (!reducedMotion) {
-          drawPhGraph(Date.now());
-        } else {
-          drawPhGraph(0);
-        }
-      }
-    });
-  }, { threshold: 0.1 });
-
-  phCanvasObserver.observe(phCanvas);
-
-  window.addEventListener('resize', function() {
-    if (phInitialized) {
-      resizePhCanvas();
-      createPhNodes();
-    }
-  });
-
-  /* ========================================
-     ANIMATED COUNTERS
-     ======================================== */
-  const counterObserver = new IntersectionObserver(function(entries) {
-    entries.forEach(function(entry) {
-      if (entry.isIntersecting) {
-        const el = entry.target;
-        const target = parseFloat(el.dataset.target);
-        const suffix = el.dataset.suffix || '';
-        const decimals = parseInt(el.dataset.decimals) || 0;
-        const duration = 2000;
-        const start = performance.now();
-
-        function tick(now) {
-          const elapsed = now - start;
-          const progress = Math.min(elapsed / duration, 1);
-          // Ease out quad
-          const eased = 1 - (1 - progress) * (1 - progress);
-          const current = eased * target;
-          el.textContent = (decimals > 0 ? current.toFixed(decimals) : Math.floor(current)) + suffix;
-          if (progress < 1) {
-            requestAnimationFrame(tick);
-          }
-        }
-
-        requestAnimationFrame(tick);
-        counterObserver.unobserve(el);
-      }
-    });
-  }, { threshold: 0.5 });
-
-  document.querySelectorAll('.metric-number').forEach(function(el) {
-    counterObserver.observe(el);
-  });
-
-  /* ========================================
-     USE CASE TABS
-     ======================================== */
-  const tabs = document.querySelectorAll('.usecase-tab');
-  const tabContents = document.querySelectorAll('.usecase-content');
-
-  tabs.forEach(function(tab) {
-    tab.addEventListener('click', function() {
-      tabs.forEach(function(t) { t.classList.remove('active'); });
-      tabContents.forEach(function(c) { c.classList.remove('active'); });
-      tab.classList.add('active');
-      var target = document.getElementById('tab-' + tab.dataset.tab);
-      if (target) target.classList.add('active');
-    });
-  });
-
-})();
-</script>
-
+  <script src="main.js"></script>
 </body>
 </html>
